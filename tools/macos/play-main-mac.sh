@@ -338,6 +338,11 @@ if [ "${WINMAC_GPU:-}" = metal ]; then
   # work 40,000 times on Apple family 10 (M5 Pro): locks 27 times over 50 ms, 362 at most; atomics never over 7, the
   # same picture. Families 7 and 8 keep the locks, and family 9 does again (next paragraph). 0 turns it off.
   if [ "${fg_family:-0}" -ge 1010 ] 2> /dev/null; then d WINMAC_NATIVE_ATOMICS 1; fi
+  # The M3 Max gets them back: with the locks some starts stood still for 5 to 20 s at a time, with these three starts had
+  # no stop over 0.6 s. Measured on an M3 Max only; other M3 and M4 chips keep the locks.
+  if [ "$fg_family" = 1009 ] && [ "$(sysctl -n machdep.cpu.brand_string 2> /dev/null)" = "Apple M3 Max" ]; then
+    d WINMAC_NATIVE_ATOMICS 1
+  fi
   # Apple family 9 (M3, M4) goes back to what v0.1.15 had for three switches measured on family 10 only. With v0.1.16's
   # values the Metal 4 queue reported GPU hangs there (iogpu=3) and whole Macs froze (#663: M3 Pro, M4 Pro; #241: M4 Max).
   # On the M4 Max the same save gave 29 GPU errors in 2.8 minutes with alias visibility on and none in 3.2 with it off,
