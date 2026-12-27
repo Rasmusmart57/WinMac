@@ -180,7 +180,7 @@ pub mod mips;
 pub mod live;
 pub mod advisor;
 pub mod overlay;
-#[cfg(any(windows, target_os = "macos"))]
+#[cfg(windows)]
 mod overlap_guard;
 
 /// mac, diagnostics (`WINMAC_METAL_HITCH_STACKS`): has `dump` called while
