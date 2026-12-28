@@ -185,7 +185,7 @@ struct CatalogueTests {
         precondition(filter.defaultValue(family: 10) == "metalfx" && filter.defaultValue(family: 7) == "linear" && filter.defaultValue(family: nil) == "linear")
         let atomics = c["WINMAC_NATIVE_ATOMICS"]!
         precondition(atomics.defaultValue(family: 9, chip: "M3 Max") == "1" && atomics.defaultValue(family: 9, chip: "M3 Pro") == "0"
-            && atomics.defaultValue(family: 9) == "0" && atomics.defaultValue(family: 10, chip: "M5") == "1")
+            && atomics.defaultValue(family: 9) == "0" && atomics.defaultValue(family: nil, chip: "M3 Max") == "0" && atomics.defaultValue(family: 10, chip: "M5") == "1")
         let toggle = c["WINMAC_METALFX_FG"]!
         precondition(toggle.isToggle && toggle.label("1") == "On" && toggle.label("0") == "Off" && toggle.label("unset") == "Not set")
         precondition(c["WINMAC_METAL_BUDGET_GB"]!.choices == nil)

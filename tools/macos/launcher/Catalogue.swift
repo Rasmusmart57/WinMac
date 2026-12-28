@@ -68,7 +68,9 @@ struct SwitchInfo: Codable, Identifiable, Equatable {
     }
 
     func defaultValue(family: Int?, chip: String? = nil) -> String {
-        chip.flatMap { chips?[$0] } ?? family.flatMap { families?[String($0)] } ?? self.default
+        // The launch script sets neither where it cannot tell the family.
+        guard let family else { return self.default }
+        return chip.flatMap { chips?[$0] } ?? families?[String(family)] ?? self.default
     }
 
     func matches(_ text: String) -> Bool {
