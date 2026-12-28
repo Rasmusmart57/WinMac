@@ -101,6 +101,9 @@ pub(crate) struct MetalPipeline {
     /// `WINMAC_RAIN_LAYER` ([`MetalPipeline::drops`]).
     #[cfg_attr(not(windows), allow(dead_code))]
     drops: std::sync::OnceLock<Option<Handle>>,
+    /// `WINMAC_METAL_FRAME_OVERLAP`: whether what it writes at computed heap indices may be a texture
+    /// (`crate::overlap_guard::may_store_texture`).
+    stores_texture: std::sync::OnceLock<bool>,
     /// Compute shader reads the resource heap and uses inline ray queries.
     pub(crate) heap_ray_queries: bool,
     /// `heap_ray_queries` with no table-bound structure slots (`t248..t251`).
@@ -471,6 +474,14 @@ fn wire_overlay_on() -> bool {
 }
 
 impl MetalPipeline {
+    pub(crate) fn stores_texture(&self) -> bool {
+        *self.stores_texture.get_or_init(|| {
+            self.stages.iter().any(|(s, _)| {
+                s.translated().is_none_or(|t| t.host.heap_writes && crate::overlap_guard::may_store_texture(&t.host.dxil))
+            })
+        })
+    }
+
     /// `WINMAC_WIRE_OVERLAY`: this wire pipeline's first program with the bridge's coverage fragment program,
     /// drawing into the coverage and wire depth targets; made at its first use.
     #[cfg(windows)]
@@ -762,6 +773,7 @@ impl MetalPipeline {
                     overlay_src: Default::default(),
                     overlay: Default::default(),
                     drops: Default::default(),
+                    stores_texture: Default::default(),
                     heap_ray_queries,
                     heap_only_rtas,
                 }))
@@ -949,6 +961,7 @@ impl MetalPipeline {
             overlay_src: std::sync::Mutex::new(overlay_src),
             overlay: Default::default(),
             drops: Default::default(),
+                    stores_texture: Default::default(),
             heap_ray_queries: false,
             heap_only_rtas: false,
         });
